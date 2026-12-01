@@ -115,7 +115,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/password-reset",
-                                "/api/v1/auth/password-reset/confirm"
+                                "/api/v1/auth/password-reset/confirm",
+                                "/api/v1/contact/firmen"
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,

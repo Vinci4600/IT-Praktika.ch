@@ -1,23 +1,7 @@
-const schritte = [
-  {
-    nummer: '01',
-    titel: 'Lebenslauf',
-    text: 'Zeig deine Ausbildung, Projekte und IT-Kenntnisse auf einen Blick.',
-    status: 'Zum Vorbereiten',
-  },
-  {
-    nummer: '02',
-    titel: 'Motivationsschreiben',
-    text: 'Erkläre, warum du dich für genau dieses Praktikum interessierst.',
-    status: 'Zum Vorbereiten',
-  },
-  {
-    nummer: '03',
-    titel: 'Unterlagen prüfen',
-    text: 'Kontrolliere Kontaktdaten, Rechtschreibung und Dateinamen vor dem Versand.',
-    status: 'Zum Vorbereiten',
-  },
-]
+import { useState } from 'react'
+import { useAuth } from '../AuthContext'
+
+const MAX_TEXT_LENGTH = 12000
 
 const tipps = [
   'Nenne konkrete Projekte, an denen du gearbeitet hast.',
@@ -26,6 +10,41 @@ const tipps = [
 ]
 
 export default function Bewerbungshelfer() {
+  const { apiRequest } = useAuth()
+  const [motivationsschreiben, setMotivationsschreiben] = useState('')
+  const [lebenslauf, setLebenslauf] = useState('')
+  const [einwilligung, setEinwilligung] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const [fehler, setFehler] = useState('')
+  const [laedt, setLaedt] = useState(false)
+
+  async function feedbackAnfordern(event) {
+    event.preventDefault()
+    setFehler('')
+    setFeedback('')
+
+    if (!motivationsschreiben.trim() && !lebenslauf.trim()) {
+      setFehler('Füge mindestens ein Motivationsschreiben oder einen Lebenslauf ein.')
+      return
+    }
+
+    setLaedt(true)
+    try {
+      const result = await apiRequest('/api/v1/bewerbungshelfer/feedback', {
+        method: 'POST',
+        body: JSON.stringify({ motivationsschreiben, lebenslauf }),
+      })
+      if (typeof result?.feedback !== 'string' || !result.feedback.trim()) {
+        throw new Error('Die API hat kein Feedback zurückgegeben.')
+      }
+      setFeedback(result.feedback)
+    } catch (error) {
+      setFehler(error.message)
+    } finally {
+      setLaedt(false)
+    }
+  }
+
   return (
     <>
       <header className="hero hero-compact">
@@ -40,57 +59,78 @@ export default function Bewerbungshelfer() {
       </header>
 
       <main className="content helper-content">
-        <section className="helper-welcome">
-          <div>
-            <p className="helper-overline">Bewerbungs-Checkliste</p>
-            <h2>Gut vorbereitet macht den Unterschied.</h2>
-            <p>
-              Eine vollständige Bewerbung zeigt, was dich ausmacht und woran
-              du Freude hast. Starte mit diesen drei Schritten.
-            </p>
-          </div>
-          <div className="helper-progress" aria-label="0 von 3 Schritten vorbereitet">
-            <span className="helper-progress-number">0<span> / 3</span></span>
-            <span className="helper-progress-label">Schritte vorbereitet</span>
-            <div className="helper-progress-track">
-              <span />
-            </div>
-          </div>
-        </section>
-
-        <section className="helper-section" aria-labelledby="helper-steps-title">
+        <section className="helper-section helper-ai" aria-labelledby="helper-ai-title">
           <div className="helper-section-heading">
             <div>
-              <p className="helper-overline">Schritt für Schritt</p>
-              <h2 id="helper-steps-title">Deine Unterlagen</h2>
+              <p className="helper-overline">Bewerbungshelfer</p>
+              <h2 id="helper-ai-title">Feedback zu deinen Unterlagen</h2>
             </div>
-            <span className="helper-pill">3 wichtige Bausteine</span>
           </div>
-          <div className="helper-steps">
-            {schritte.map((schritt) => (
-              <article className="helper-step" key={schritt.nummer}>
-                <span className="helper-step-number">{schritt.nummer}</span>
-                <div className="helper-step-copy">
-                  <h3>{schritt.titel}</h3>
-                  <p>{schritt.text}</p>
-                </div>
-                <span className="helper-step-status">{schritt.status}</span>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <aside className="helper-tip">
-          <div className="helper-tip-icon" aria-hidden="true">i</div>
-          <div>
-            <p className="helper-overline">Gut zu wissen</p>
-            <h2>Auch kleine Projekte zählen.</h2>
-            <p>
-              Schulprojekte, eigene Websites oder technische Hobbys zeigen
-              deine Neugier und gehören in deinen Lebenslauf.
+          <p>
+            Füge dein Motivationsschreiben und/oder den Text deines Lebenslaufs ein.
+            Unser Bewerbungshelfer gibt dir konkrete Verbesserungsvorschläge.
+            Mindestens eines der beiden Felder muss ausgefüllt sein.
+          </p>
+          <form className="helper-ai-form" onSubmit={feedbackAnfordern}>
+            <div className="helper-ai-fields">
+              <label>
+                Motivationsschreiben
+                <textarea
+                  value={motivationsschreiben}
+                  onChange={(event) => setMotivationsschreiben(event.target.value)}
+                  maxLength={MAX_TEXT_LENGTH}
+                  rows={10}
+                  placeholder="Füge hier dein Motivationsschreiben ein …"
+                />
+                <span className="helper-ai-counter">
+                  {motivationsschreiben.length}/{MAX_TEXT_LENGTH}
+                </span>
+              </label>
+              <label>
+                Lebenslauf als Text
+                <textarea
+                  value={lebenslauf}
+                  onChange={(event) => setLebenslauf(event.target.value)}
+                  maxLength={MAX_TEXT_LENGTH}
+                  rows={10}
+                  placeholder="Füge hier den Text deines Lebenslaufs ein …"
+                />
+                <span className="helper-ai-counter">
+                  {lebenslauf.length}/{MAX_TEXT_LENGTH}
+                </span>
+              </label>
+            </div>
+            <p className="helper-ai-privacy">
+              Deine Texte werden zur Analyse an einen KI-Dienst von Google übermittelt
+              und von unserer App nicht dauerhaft gespeichert. Beim kostenlosen
+              Tarif kann Google eingereichte Inhalte zur Verbesserung seiner Produkte
+              verwenden. Bitte entferne vorher Namen, Adresse, Telefonnummer und
+              andere persönliche Angaben.
             </p>
-          </div>
-        </aside>
+            <label className="helper-ai-consent">
+              <input
+                type="checkbox"
+                checked={einwilligung}
+                onChange={(event) => setEinwilligung(event.target.checked)}
+                required
+              />
+              <span>
+                Ich habe die Hinweise gelesen und stimme zu, die anonymisierten Texte
+                an den genannten KI-Dienst zu senden.
+              </span>
+            </label>
+            <button className="btn-primary" type="submit" disabled={laedt || !einwilligung}>
+              {laedt ? 'Feedback wird erstellt …' : 'Feedback anfordern'}
+            </button>
+          </form>
+          {fehler && <p className="login-error" role="alert">{fehler}</p>}
+          {feedback && (
+            <section className="helper-ai-result" aria-labelledby="helper-ai-result-title">
+              <h3 id="helper-ai-result-title">Dein Feedback</h3>
+              <div>{feedback}</div>
+            </section>
+          )}
+        </section>
 
         <section className="helper-section helper-tips" aria-labelledby="helper-tips-title">
           <p className="helper-overline">Kurz &amp; hilfreich</p>

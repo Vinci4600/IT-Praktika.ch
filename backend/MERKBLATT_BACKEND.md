@@ -354,11 +354,15 @@ keine Konten zu verraten. Für echte Zustellung muss SMTP in der Laufzeitumgebun
 konfiguriert werden (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
 `SMTP_PASSWORD`, `SMTP_AUTH`, `SMTP_STARTTLS` und `MAIL_FROM`). Ein fehlender
 oder falsch konfigurierter SMTP-Server ersetzt keine Release-Prüfung des
-Versands.
+Versands. Das öffentliche Firmenkontaktformular (`POST /api/v1/contact/firmen`)
+leitet validierte Anfragen an `CONTACT_RECIPIENT` weiter und setzt die
+Firmenadresse als Reply-To. Die Anfragen werden nicht in der Datenbank
+gespeichert.
 
 Rate-Limits sind derzeit pro IP bzw. IP und normalisierter E-Mail konfiguriert:
 Login 10 Versuche pro 15 Minuten, Registrierung 5 pro Stunde, Reset-Anfrage 3
-pro Stunde und Reset-Bestätigung 10 pro Stunde. Hinter einem Reverse-Proxy
+pro Stunde, Reset-Bestätigung 10 pro Stunde und Firmenkontakt 5 pro Stunde.
+Hinter einem Reverse-Proxy
 muss die Client-IP vertrauenswürdig bestimmt werden. Eine vom Client
 kontrollierbare `X-Forwarded-For`-Angabe darf nicht blind als IP-Quelle dienen.
 

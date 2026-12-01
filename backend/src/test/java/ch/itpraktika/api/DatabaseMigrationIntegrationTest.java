@@ -1,10 +1,13 @@
 package ch.itpraktika.api;
 
+import ch.itpraktika.api.internship.Internship;
+import ch.itpraktika.api.internship.InternshipRepository;
 import ch.itpraktika.api.user.AuthenticationRateLimitService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -35,6 +38,9 @@ class DatabaseMigrationIntegrationTest {
 
     @Autowired
     private AuthenticationRateLimitService rateLimitService;
+
+    @Autowired
+    private InternshipRepository internshipRepository;
 
     @DynamicPropertySource
     static void datasourceProperties(DynamicPropertyRegistry registry) {
@@ -136,6 +142,25 @@ class DatabaseMigrationIntegrationTest {
         ))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("Zu viele Versuche");
+    }
+
+    @Test
+    void shouldReadLowercaseInternshipEnumValuesFromTheDatabase() {
+        String companyId = UUID.randomUUID().toString();
+        String internshipId = UUID.randomUUID().toString();
+        insertCompany(companyId);
+        insertInternship(internshipId, companyId);
+
+        Internship internship = internshipRepository.findById(internshipId).orElseThrow();
+
+        assertThat(internship.getStartOption()).isEqualTo(Internship.StartOption.BY_AGREEMENT);
+        assertThat(internship.getStatus()).isEqualTo(Internship.InternshipStatus.PUBLISHED);
+        assertThat(internshipRepository.findAllByStatus(
+                Internship.InternshipStatus.PUBLISHED,
+                PageRequest.of(0, 10)
+        ).getContent())
+                .extracting(Internship::getId)
+                .contains(internshipId);
     }
 
     private boolean tableExists(String tableName) {

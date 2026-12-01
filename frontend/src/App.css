@@ -174,7 +174,7 @@ select {
   padding: 0;
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
 .card {
@@ -520,6 +520,28 @@ select {
   min-height: 46px;
 }
 
+.company-contact-form .company-contact-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #334155;
+  font-weight: 400;
+}
+
+.company-contact-consent input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0.15rem 0 0;
+  padding: 0;
+}
+
+.company-contact-success {
+  margin: 0;
+  color: #166534;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .company-contact-disclaimer {
   margin: -0.4rem 0 0;
   color: #64748b;
@@ -534,6 +556,14 @@ select {
 .login-card {
   width: min(100%, 540px);
   gap: 1rem;
+}
+
+.login-card h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 2.1rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .login-mode-switch {
@@ -884,6 +914,77 @@ select {
   white-space: nowrap;
 }
 
+.helper-ai-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.helper-ai-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.helper-ai-fields label {
+  display: grid;
+  gap: 0.4rem;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.helper-ai-fields textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.helper-ai-counter {
+  justify-self: end;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.helper-ai-privacy {
+  margin: 0;
+  color: #475569;
+  font-size: 0.86rem;
+}
+
+.helper-ai-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #334155;
+  font-size: 0.86rem;
+}
+
+.helper-ai-consent input {
+  flex: 0 0 auto;
+  margin: 0.15rem 0 0;
+}
+
+.helper-ai-form .btn-primary {
+  justify-self: start;
+}
+
+.helper-ai-result {
+  padding: 1rem;
+  border: 1px solid #bae6fd;
+  border-radius: 12px;
+  background: #f0f9ff;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.helper-ai-result h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
 .helper-tip {
   display: grid;
   grid-template-columns: 42px 1fr;
@@ -957,6 +1058,7 @@ select {
   color: #0369a1;
   text-decoration: none;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .contact-info a:hover {
@@ -1176,6 +1278,40 @@ select {
   gap: 1rem;
 }
 
+.admin-user-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-user-form h3,
+.admin-user-form .btn-primary {
+  grid-column: 1 / -1;
+}
+
+.admin-user-form h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.admin-user-form label {
+  display: grid;
+  gap: 0.4rem;
+  color: #334155;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.admin-success {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.88rem;
+}
+
 .admin-recent-list {
   display: grid;
   margin: 0;
@@ -1294,6 +1430,9 @@ select {
 }
 
 @media (max-width: 640px) {
+  .admin-user-form {
+    grid-template-columns: 1fr;
+  }
   .topnav {
     align-items: flex-start;
     flex-direction: column;
@@ -1306,6 +1445,7 @@ select {
   .row,
   .meta,
   .helper-welcome,
+  .helper-ai-fields,
   .company-contact-layout,
   .partner-picker {
     grid-template-columns: 1fr;

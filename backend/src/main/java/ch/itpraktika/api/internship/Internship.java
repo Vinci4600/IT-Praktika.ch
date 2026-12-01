@@ -11,6 +11,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.ColumnTransformer;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -45,6 +46,7 @@ public class Internship {
     private String duration;
 
     @Enumerated(EnumType.STRING)
+    @ColumnTransformer(read = "UPPER(start_option)")
     @Column(name = "start_option", nullable = false)
     private StartOption startOption;
 
@@ -77,6 +79,7 @@ public class Internship {
     private List<String> requirements;
 
     @Enumerated(EnumType.STRING)
+    @ColumnTransformer(read = "UPPER(status)")
     @Column(nullable = false)
     private InternshipStatus status;
 

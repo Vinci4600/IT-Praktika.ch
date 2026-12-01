@@ -2,6 +2,7 @@ package ch.itpraktika.api.user;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
@@ -23,6 +24,7 @@ public class TokenMaintenanceService {
     }
 
     @Scheduled(fixedDelayString = "PT1H")
+    @Transactional
     public void removeExpiredSecurityData() {
         Instant now = Instant.now();
         passwordResetTokenRepository.deleteByExpiresAtBefore(now);

@@ -25,6 +25,13 @@ const karten = [
     linkText: 'Anfragen-Status ansehen',
     icon: 'A',
   },
+  {
+    titel: 'Administratoren',
+    beschreibung: 'Weitere Administrationskonten verwalten.',
+    link: '/admin/administratoren',
+    linkText: 'Administratoren verwalten',
+    icon: 'B',
+  },
 ]
 
 async function fetchOverview(accessToken) {

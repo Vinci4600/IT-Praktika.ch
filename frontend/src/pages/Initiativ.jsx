@@ -34,12 +34,7 @@ export default function Initiativ() {
         <div className="hero-inner">
           <p className="eyebrow">Kein passendes Inserat?</p>
           <h1>Initiativ bewerben</h1>
-          <p className="lede">
-            Die Liste enthält Partnerfirmen und mögliche Praktikumsfirmen aus
-            der Firmenliste des UZH-Instituts für Informatik. Nutze die
-            veröffentlichten Kontaktdaten und prüfe vor dem Versand, ob sie für
-            eine Bewerbung geeignet sind.
-          </p>
+         
         </div>
       </header>
 
@@ -84,7 +79,9 @@ export default function Initiativ() {
                       </dd>
                     </div>
                   </dl>
-                  <p className="preview">{firma.beschreibung}</p>
+                  {!firma.initiativeListed && firma.beschreibung && (
+                    <p className="preview">{firma.beschreibung}</p>
+                  )}
                   {firma.internshipUrl && (
                     <p className="preview">
                       <a href={firma.internshipUrl} target="_blank" rel="noreferrer">

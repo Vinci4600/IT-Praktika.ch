@@ -7,6 +7,7 @@ import AdminLayout from './components/AdminLayout'
 import AdminAnfragen from './pages/admin/AdminAnfragen'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminStellen from './pages/admin/AdminStellen'
+import AdminAdministratoren from './pages/admin/AdminAdministratoren'
 import Home from './pages/Home'
 import Account from './pages/Account'
 import Bewerbungshelfer from './pages/Bewerbungshelfer'
@@ -51,6 +52,7 @@ export default function App() {
                 <Route path="stellen" element={<AdminStellen />} />
                 <Route path="partnerfirmen" element={<Partnerfirmen />} />
                 <Route path="anfragen" element={<AdminAnfragen />} />
+                <Route path="administratoren" element={<AdminAdministratoren />} />
               </Route>
               <Route path="/login" element={<Login />} />
               <Route

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiFetch } from '../api'
 import { ADMIN_EMAIL } from '../data/site'
 
 const emptyForm = {
@@ -9,38 +10,37 @@ const emptyForm = {
   anliegen: 'Praktikumsstelle ausschreiben',
   rueckrufzeit: 'Vormittags (08:00–12:00 Uhr)',
   nachricht: '',
+  datenschutzBestaetigt: false,
 }
 
 export default function Firmenkontakt() {
   const [form, setForm] = useState(emptyForm)
+  const [fehler, setFehler] = useState('')
+  const [erfolg, setErfolg] = useState('')
+  const [sendet, setSendet] = useState(false)
 
-  function vorbereiten(event) {
+  async function senden(event) {
     event.preventDefault()
-    const betreff = `Rückrufanfrage von ${form.firma.trim()}`
-    const nachricht = [
-      'Guten Tag',
-      '',
-      'ich möchte gerne wegen einer Praktikumsausschreibung kontaktiert werden.',
-      '',
-      `Firma: ${form.firma.trim()}`,
-      `Kontaktperson: ${form.kontaktperson.trim()}`,
-      `E-Mail: ${form.email.trim()}`,
-      `Telefon: ${form.telefon.trim()}`,
-      `Anliegen: ${form.anliegen}`,
-      `Bevorzugte Rückrufzeit: ${form.rueckrufzeit}`,
-      `Nachricht: ${form.nachricht.trim() || 'Keine zusätzliche Nachricht'}`,
-      '',
-      'Freundliche Grüsse',
-      form.kontaktperson.trim(),
-    ].join('\n')
-
-    window.location.href =
-      `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(nachricht)}`
+    setFehler('')
+    setErfolg('')
+    setSendet(true)
+    try {
+      await apiFetch('/api/v1/contact/firmen', {
+        method: 'POST',
+        body: JSON.stringify(form),
+      })
+      setForm(emptyForm)
+      setErfolg('Danke! Deine Anfrage wurde per E-Mail versendet.')
+    } catch (error) {
+      setFehler(error.message)
+    } finally {
+      setSendet(false)
+    }
   }
 
   function aendern(event) {
-    const { name, value } = event.target
-    setForm((aktuell) => ({ ...aktuell, [name]: value }))
+    const { name, value, type, checked } = event.target
+    setForm((aktuell) => ({ ...aktuell, [name]: type === 'checkbox' ? checked : value }))
   }
 
   return (
@@ -79,7 +79,7 @@ export default function Firmenkontakt() {
           </div>
         </section>
 
-        <form className="detail-card form company-contact-form" onSubmit={vorbereiten}>
+        <form className="detail-card form company-contact-form" onSubmit={senden}>
           <div>
             <p className="helper-overline">Rückruf anfragen</p>
             <h2>Wie erreichen wir Sie?</h2>
@@ -91,6 +91,7 @@ export default function Firmenkontakt() {
                 name="firma"
                 autoComplete="organization"
                 required
+                maxLength={160}
                 value={form.firma}
                 onChange={aendern}
               />
@@ -101,6 +102,7 @@ export default function Firmenkontakt() {
                 name="kontaktperson"
                 autoComplete="name"
                 required
+                maxLength={160}
                 value={form.kontaktperson}
                 onChange={aendern}
               />
@@ -114,6 +116,7 @@ export default function Firmenkontakt() {
                 type="email"
                 autoComplete="email"
                 required
+                maxLength={254}
                 value={form.email}
                 onChange={aendern}
               />
@@ -125,6 +128,7 @@ export default function Firmenkontakt() {
                 type="tel"
                 autoComplete="tel"
                 required
+                maxLength={40}
                 value={form.telefon}
                 onChange={aendern}
               />
@@ -158,17 +162,34 @@ export default function Firmenkontakt() {
             <textarea
               name="nachricht"
               rows={4}
+              maxLength={3000}
               value={form.nachricht}
               onChange={aendern}
               placeholder="Gibt es schon Details zur Praktikumsstelle?"
             />
           </label>
-          <button type="submit" className="btn-primary">
-            Rückrufanfrage per E-Mail vorbereiten
+          <label className="company-contact-consent">
+            <input
+              type="checkbox"
+              name="datenschutzBestaetigt"
+              checked={form.datenschutzBestaetigt}
+              onChange={aendern}
+              required
+            />
+            <span>
+              Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner
+              Anfrage per E-Mail an den Plattformkontakt weitergeleitet werden.
+            </span>
+          </label>
+          {fehler && <p className="login-error" role="alert">{fehler}</p>}
+          {erfolg && <p className="company-contact-success" role="status">{erfolg}</p>}
+          <button type="submit" className="btn-primary" disabled={sendet}>
+            {sendet ? 'Anfrage wird gesendet …' : 'Anfrage direkt senden'}
           </button>
           <p className="company-contact-disclaimer">
-            Es öffnet sich Ihr E-Mail-Programm mit einer vorbereiteten Anfrage.
-            Bitte prüfen und senden Sie die E-Mail dort ab.
+            Die Angaben werden per E-Mail übermittelt und nicht auf der Website
+            gespeichert. Bitte senden Sie keine vertraulichen oder besonders
+            schützenswerten Daten.
           </p>
         </form>
       </main>

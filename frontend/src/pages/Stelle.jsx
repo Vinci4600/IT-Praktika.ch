@@ -124,9 +124,6 @@ export default function Stelle() {
               Über Firmenwebseite bewerben
             </a>
           )}
-          <Link className="btn-secondary" to="/initiativ">
-            Initiativ bewerben
-          </Link>
         </div>
         {merklisteFehler && <p className="login-error" role="alert">{merklisteFehler}</p>}
       </article>
